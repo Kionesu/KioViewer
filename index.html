@@ -3,10 +3,50 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/index.css">
+    <script src="js/lunch.js" defer></script>
     <title>KioViewer - main</title>
 </head>
 <body>
-    
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Main navigation">
+            <a href="index.html" aria-current="page">Home</a>
+            <a href="page/clip.html">Clips</a>
+            <a href="page/premiere_pro.html">Premiere Pro</a>
+        </nav>
+    </header>
+
+    <main class="page-content">
+        <img class="background-character" src="img/s-l1200.png" alt="" aria-hidden="true">
+        <section class="intro-card" aria-labelledby="intro-title">
+            <div class="intro-image">
+                <img
+                    src="img/frieren_beyond_journey_s_end_render_png_by_raillangfx_dgcxcad-fullview.png"
+                    alt="Frieren waving"
+                >
+            </div>
+            <div class="intro-copy">
+                <h1 id="intro-title">Why this website?</h1>
+                <p>
+                    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam leo libero,
+                    elementum in porta non, consectetur in velit. Aliquam et metus suscipit,
+                    luctus ante vestibulum, feugiat elit. Ut non finibus elit, vitae ultricies
+                    ex. Vestibulum pretium felis ac mi bibendum, eu sollicitudin lorem commodo.
+                    Suspendisse dignissim lectus sit amet auctor vulputate. Nam vitae risus leo.
+                    Curabitur fringilla accumsan sapien vel interdum.
+                </p>
+                <a class="setup-button" href="page/setup.html">Setup</a>
+            </div>
+        </section>
+    </main>
+
+    <section class="clips-section" aria-labelledby="clips-title">
+        <h2 id="clips-title">Random clip</h2>
+        <div class="clip-list" aria-hidden="true">
+            <div class="clip-placeholder" aria-hidden="true"></div>
+            <div class="clip-placeholder" aria-hidden="true"></div>
+            <div class="clip-placeholder" aria-hidden="true"></div>
+        </div>
+    </section>
 </body>
 </html>

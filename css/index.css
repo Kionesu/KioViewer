@@ -1,0 +1,242 @@
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    min-height: 100%;
+}
+
+body {
+    margin: 0;
+    overflow-x: hidden;
+    background: #232323;
+    color: #f7f7f9;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.background-character {
+    position: absolute;
+    z-index: 0;
+    right: 0;
+    bottom: 0;
+    height: 100%;
+    width: auto;
+    max-width: 48vw;
+    object-fit: contain;
+    object-position: right bottom;
+    pointer-events: none;
+}
+
+.site-header {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 32px 20px;
+}
+
+.site-nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 28px;
+}
+
+.site-nav a {
+    color: #fff;
+    font-size: clamp(12px, 1vw, 15px);
+    text-decoration: none;
+    transition: opacity 160ms ease;
+}
+
+.site-nav a:hover,
+.site-nav a:focus-visible {
+    opacity: 0.72;
+}
+
+.page-content {
+    position: relative;
+    z-index: 0;
+    display: flex;
+    height: 67vh;
+    min-height: 480px;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    isolation: isolate;
+    padding: 50px 24px 0;
+    background: #c4c1cc;
+}
+
+.intro-card {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(210px, 33%) 1fr;
+    width: min(1144px, 65vw);
+    min-height: clamp(280px, 36vh, 340px);
+    overflow: hidden;
+    border-radius: 22px;
+    background: #373a43;
+}
+
+.intro-image {
+    min-height: inherit;
+    overflow: hidden;
+}
+
+.intro-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 42%;
+}
+
+.intro-copy {
+    position: relative;
+    padding: clamp(44px, 8vh, 68px) 8% 76px;
+}
+
+.intro-copy h1 {
+    margin: 0 0 14px;
+    font-size: clamp(18px, 1.6vw, 26px);
+    line-height: 1.2;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.intro-copy p {
+    max-width: 540px;
+    margin: 0;
+    font-size: clamp(11px, 0.95vw, 15px);
+    line-height: 1.25;
+}
+
+.setup-button {
+    position: absolute;
+    right: 8%;
+    bottom: 34px;
+    display: inline-flex;
+    min-width: 162px;
+    min-height: 30px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    background: #25272d;
+    color: #fff;
+    font-size: 14px;
+    text-decoration: none;
+    transition: background-color 160ms ease;
+}
+
+.setup-button:hover,
+.setup-button:focus-visible {
+    background: #1d1f24;
+}
+
+.clips-section {
+    min-height: 256px;
+    padding: 17px 20px 36px;
+    background: #232323;
+    text-align: center;
+}
+
+.clips-section h2 {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 400;
+}
+
+.clip-list {
+    display: flex;
+    width: min(574px, 100%);
+    gap: 22px;
+    margin: 24px auto 0;
+    padding: 12px;
+    border-radius: 11px;
+    background: #2b2b2b;
+}
+
+.clip-placeholder {
+    flex: 1;
+    height: 102px;
+    border-radius: 11px;
+    background: #988787;
+}
+
+@media (max-width: 700px) {
+    .background-character {
+        right: -80px;
+        max-width: 70vw;
+        opacity: 0.5;
+    }
+
+    .site-header {
+        padding: 24px 16px;
+    }
+
+    .site-nav {
+        gap: 22px;
+    }
+
+    .page-content {
+        height: auto;
+        min-height: 620px;
+        padding: 88px 18px 24px;
+    }
+
+    .intro-card {
+        grid-template-columns: 1fr;
+        width: min(440px, 100%);
+        min-height: 0;
+    }
+
+    .intro-image {
+        height: 260px;
+    }
+
+    .intro-image img {
+        object-position: center 37%;
+    }
+
+    .intro-copy {
+        min-height: 260px;
+        padding: 30px 26px 78px;
+    }
+
+    .intro-copy h1 {
+        font-size: 23px;
+    }
+
+    .intro-copy p {
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    .setup-button {
+        right: 26px;
+        bottom: 24px;
+    }
+
+    .clip-list {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .clip-placeholder {
+        flex: none;
+        height: 88px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}
