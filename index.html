@@ -1,52 +1,264 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KioViewer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Italiana&family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/index.css">
-    <script src="js/lunch.js" defer></script>
-    <title>KioViewer - main</title>
+    <script src="js/app.js" defer></script>
 </head>
-<body>
-    <header class="site-header">
-        <nav class="site-nav" aria-label="Main navigation">
-            <a href="index.html" aria-current="page">Home</a>
-            <a href="page/clip.html">Clips</a>
-            <a href="page/premiere_pro.html">Premiere Pro</a>
+<body data-view="home">
+
+    <!-- ========== Fond : les illustrations, en plein écran ========== -->
+    <div class="backdrop" aria-hidden="true">
+        <div class="slides" data-slides></div>
+        <div class="wash"></div>
+        <div class="grain"></div>
+    </div>
+
+    <!-- ========== Interface ========== -->
+    <header class="topbar app-ui">
+        <a class="brand" href="#/">KioViewer</a>
+        <nav class="journey" aria-label="Étapes">
+            <a href="#/" data-step="home"><span>01</span>Accueil</a>
+            <a href="#/setup" data-step="setup"><span>02</span>Dossiers</a>
+            <a href="#/library" data-step="library"><span>03</span>Recs</a>
+            <span data-step="edit"><span>04</span>Montage</span>
         </nav>
+        <span class="topbar-clock" data-clock></span>
     </header>
 
-    <main class="page-content">
-        <img class="background-character" src="img/s-l1200.png" alt="" aria-hidden="true">
-        <section class="intro-card" aria-labelledby="intro-title">
-            <div class="intro-image">
-                <img
-                    src="img/frieren_beyond_journey_s_end_render_png_by_raillangfx_dgcxcad-fullview.png"
-                    alt="Frieren waving"
-                >
-            </div>
-            <div class="intro-copy">
-                <h1 id="intro-title">Why this website?</h1>
-                <p>
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam leo libero,
-                    elementum in porta non, consectetur in velit. Aliquam et metus suscipit,
-                    luctus ante vestibulum, feugiat elit. Ut non finibus elit, vitae ultricies
-                    ex. Vestibulum pretium felis ac mi bibendum, eu sollicitudin lorem commodo.
-                    Suspendisse dignissim lectus sit amet auctor vulputate. Nam vitae risus leo.
-                    Curabitur fringilla accumsan sapien vel interdum.
+    <main class="app-ui">
+
+        <!-- Accueil -->
+        <section class="view view-home" data-view="home" aria-labelledby="home-title">
+            <div class="home-copy">
+                <p class="kicker"><span>葬送のフリーレン</span><span class="rule"></span><span>Sousou no Frieren</span></p>
+                <h1 id="home-title">Raccourci tes moments<br>qui t'ont marqués</h1>
+                <p class="lede">
+                   Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966,
                 </p>
-                <a class="setup-button" href="page/setup.html">Setup</a>
+                <div class="home-actions">
+                    <a class="btn btn-primary" href="#/setup" data-home-cta>Commencer</a>
+                    <a class="text-link" href="#/library" data-home-library hidden>Ouvrir mes recs</a>
+                </div>
+            </div>
+
+            <div class="home-foot">
+                <div class="slide-index" data-slide-index></div>
+                <dl class="credits">
+                    <div><dt>Art</dt><dd data-slide-credit>—</dd></div>
+                    <div><dt>Œuvre</dt><dd>Frieren — Beyond Journey's End</dd></div>
+                </dl>
+            </div>
+
+            <p class="vertical-title" aria-hidden="true">Frieren · Beyond Journey's End</p>
+        </section>
+
+        <!-- Setup -->
+        <section class="view view-setup" data-view="setup" aria-labelledby="setup-title">
+            <div class="setup-layout">
+                <div class="setup-panel">
+                    <p class="kicker"><span>02</span><span class="rule"></span><span>Dossiers</span></p>
+                    <h2 id="setup-title">Tes dossiers<br>de recs</h2>
+                    <p class="muted">
+                        Choisis le dossier où tes enregistrements <code>.mp4</code> sont rangés.
+                        Les sous-dossiers sont parcourus aussi.
+                    </p>
+
+                    <div class="path-block">
+                        <h3>Dossier principal</h3>
+                        <div class="path-list" data-main-path></div>
+                    </div>
+
+                    <div class="path-block">
+                        <h3>Dossiers supplémentaires <span class="optional">— optionnel</span></h3>
+                        <div class="path-list" data-extra-paths></div>
+                        <button class="btn btn-line" type="button" data-add-extra>Ajouter un dossier</button>
+                    </div>
+
+                    <p class="note" data-fs-note hidden>
+                        Ton navigateur ne permet pas de mémoriser les dossiers : il faudra les choisir
+                        à nouveau à chaque visite. Chrome ou Edge s'en souviennent.
+                    </p>
+
+                    <div class="panel-footer">
+                        <a class="text-link text-link-back" href="#/">Retour</a>
+                        <a class="btn btn-primary" href="#/library" data-setup-next aria-disabled="true">Voir mes recs</a>
+                    </div>
+                </div>
+                <img class="setup-figure" src="img/frieren_beyond_journey_s_end_render_png_by_raillangfx_dgcxcad-fullview.png" alt="">
+            </div>
+            <input type="file" webkitdirectory multiple hidden data-fallback-input>
+        </section>
+
+        <!-- Bibliothèque -->
+        <section class="view view-library" data-view="library" aria-labelledby="library-title">
+            <div class="library">
+                <aside class="library-side">
+                    <p class="kicker"><span>03</span><span class="rule"></span><span>Recs</span></p>
+                    <h2 id="library-title">Bibliothèque</h2>
+                    <nav class="folder-nav" data-folder-nav aria-label="Dossiers"></nav>
+                    <a class="text-link" href="#/setup">Modifier les dossiers</a>
+                </aside>
+
+                <div class="library-main">
+                    <div class="library-toolbar">
+                        <input class="search" type="search" placeholder="Chercher un rec" data-search aria-label="Chercher un rec">
+                        <select data-sort aria-label="Trier">
+                            <option value="date">Plus récents</option>
+                            <option value="date-asc">Plus anciens</option>
+                            <option value="name">Nom</option>
+                            <option value="size">Taille</option>
+                        </select>
+                        <label class="check">
+                            <input type="checkbox" data-unopened>
+                            Jamais ouverts
+                        </label>
+                        <button class="btn btn-line btn-small" type="button" data-rescan title="Parcourir à nouveau les dossiers">Actualiser</button>
+                    </div>
+                    <div class="permission-banner" data-permission-banner hidden></div>
+                    <div class="rec-groups" data-rec-groups></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Éditeur -->
+        <section class="view view-edit" data-view="edit" aria-labelledby="edit-title">
+            <div class="editor">
+                <div class="editor-head">
+                    <a class="text-link text-link-back" href="#/library">Recs</a>
+                    <div class="editor-title">
+                        <h2 id="edit-title" data-edit-name>—</h2>
+                        <p class="muted" data-edit-meta></p>
+                    </div>
+                    <button class="btn btn-primary" type="button" data-save>Enregistrer le rec</button>
+                </div>
+
+                <div class="editor-body">
+                    <div class="stage-wrap">
+                        <div class="stage" data-stage>
+                            <video data-video playsinline preload="auto"></video>
+                            <div class="stage-hint" data-zoom-hint hidden>Clique sur l'image pour choisir le centre du zoom</div>
+                        </div>
+                    </div>
+
+                    <aside class="inspector">
+                        <h3>Morceau sélectionné</h3>
+                        <p class="muted small" data-piece-info>—</p>
+                        <button class="btn btn-line btn-block" type="button" data-toggle-piece>Retirer ce morceau</button>
+
+                        <div class="zoom-box">
+                            <label for="zoom-range">Zoom <span data-zoom-value>1.0×</span></label>
+                            <input id="zoom-range" type="range" min="1" max="3" step="0.05" value="1" data-zoom>
+                            <button class="link-btn" type="button" data-zoom-reset>Réinitialiser le zoom</button>
+                        </div>
+
+                        <div class="summary">
+                            <div><span>Durée d'origine</span><strong data-sum-orig>—</strong></div>
+                            <div><span>Durée finale</span><strong data-sum-final>—</strong></div>
+                        </div>
+
+                        <details class="shortcuts">
+                            <summary>Raccourcis</summary>
+                            <dl>
+                                <dt>Espace</dt><dd>Lecture / pause</dd>
+                                <dt>S</dt><dd>Couper à la tête de lecture</dd>
+                                <dt>X / Suppr</dt><dd>Retirer / garder le morceau</dd>
+                                <dt>I / O</dt><dd>Retirer tout avant / après</dd>
+                                <dt>← →</dt><dd>±1 s (Maj : ±5 s)</dd>
+                                <dt>, .</dt><dd>Image par image</dd>
+                                <dt>P</dt><dd>Aperçu du montage</dd>
+                                <dt>M  ↑ ↓</dt><dd>Couper le son / volume</dd>
+                                <dt>Ctrl+Z</dt><dd>Annuler</dd>
+                            </dl>
+                        </details>
+                    </aside>
+                </div>
+
+                <div class="transport">
+                    <div class="transport-row">
+                        <button class="play-btn" type="button" data-play aria-label="Lecture">▶</button>
+                        <span class="timecode"><span data-time>0:00.0</span><span class="timecode-sep">/</span><span data-duration>0:00.0</span></span>
+                        <div class="volume">
+                            <button class="volume-mute" type="button" data-mute title="Couper / remettre le son (M)">Son</button>
+                            <input type="range" min="0" max="1" step="0.01" value="0.5" data-volume aria-label="Volume de lecture">
+                            <span class="volume-value" data-volume-value>50</span>
+                        </div>
+                        <div class="transport-tools">
+                            <button class="btn btn-line btn-small" type="button" data-split title="Couper ici (S)">Couper ici</button>
+                            <button class="btn btn-line btn-small" type="button" data-trim-in title="Retirer tout avant (I)">Début ici</button>
+                            <button class="btn btn-line btn-small" type="button" data-trim-out title="Retirer tout après (O)">Fin ici</button>
+                            <button class="btn btn-line btn-small" type="button" data-undo title="Annuler (Ctrl+Z)">Annuler</button>
+                            <label class="check">
+                                <input type="checkbox" data-preview-mode checked>
+                                Aperçu du montage
+                            </label>
+                        </div>
+                    </div>
+                    <div class="timeline" data-timeline>
+                        <div class="filmstrip" data-filmstrip></div>
+                        <div class="pieces" data-pieces></div>
+                        <div class="playhead" data-playhead></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fenêtre d'enregistrement -->
+            <div class="modal" data-save-modal hidden>
+                <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="save-title">
+                    <div data-save-form>
+                        <h3 id="save-title">Enregistrer le rec</h3>
+                        <label class="field">
+                            <span>Nom du fichier</span>
+                            <input type="text" data-save-name>
+                        </label>
+                        <p class="muted small" data-save-format></p>
+                        <p class="muted small">
+                            Le montage est rejoué en temps réel pour être enregistré :
+                            garde cet onglet ouvert et visible pendant ce temps.
+                        </p>
+                        <div class="panel-footer">
+                            <button class="text-link" type="button" data-save-cancel>Annuler</button>
+                            <button class="btn btn-primary" type="button" data-save-go>Choisir l'emplacement et lancer</button>
+                        </div>
+                    </div>
+                    <div data-save-progress hidden>
+                        <h3>Mise en forme du rec</h3>
+                        <div class="progress"><div class="progress-bar" data-progress-bar></div></div>
+                        <p class="muted small" data-progress-text></p>
+                        <div class="panel-footer">
+                            <button class="text-link" type="button" data-save-abort>Arrêter</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Confirmation -->
+        <section class="view view-done" data-view="done" aria-labelledby="done-title">
+            <div class="done-layout">
+                <div class="done-copy">
+                    <p class="kicker"><span>Fin</span><span class="rule"></span><span>Enregistré</span></p>
+                    <h2 id="done-title">Ton rec<br>est prêt.</h2>
+                    <dl class="done-details" data-done-details></dl>
+                    <div class="home-actions">
+                        <a class="btn btn-primary" href="#/library">Retour aux recs</a>
+                        <a class="text-link" href="#/edit" data-done-again>Retoucher ce rec</a>
+                    </div>
+                </div>
+                <video class="done-video" data-done-video controls playsinline></video>
             </div>
         </section>
     </main>
 
-    <section class="clips-section" aria-labelledby="clips-title">
-        <h2 id="clips-title">Random clip</h2>
-        <div class="clip-list" aria-hidden="true">
-            <div class="clip-placeholder" aria-hidden="true"></div>
-            <div class="clip-placeholder" aria-hidden="true"></div>
-            <div class="clip-placeholder" aria-hidden="true"></div>
-        </div>
-    </section>
+    <button class="contemplate-btn" type="button" data-contemplate title="Masquer l'interface (H)">
+        <span data-contemplate-label>Masquer l'interface</span>
+    </button>
+
+    <div class="toast" data-toast role="status" aria-live="polite"></div>
 </body>
 </html>
