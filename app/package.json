@@ -1,0 +1,55 @@
+{
+  "name": "kioviewer",
+  "productName": "KioViewer",
+  "version": "0.1.3",
+  "description": "Petit outil de montage pour ses recs, sur le thÃ¨me de Frieren.",
+  "author": "Kionesu",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.kionesu.kioviewer",
+    "productName": "KioViewer",
+    "directories": {
+      "output": "../../KioViewer-build"
+    },
+    "files": [
+      "main.js",
+      "package.json",
+      "icon.png",
+      {
+        "from": "..",
+        "to": "site",
+        "filter": [
+          "index.html",
+          "css/**",
+          "js/**",
+          "fonts/**",
+          "img/fonds/**",
+          "img/illustrations/**",
+          "img/logo/logo-*.png"
+        ]
+      }
+    ],
+    "win": {
+      "target": ["nsis", "portable"],
+      "icon": "icon.png"
+    },
+    "portable": {
+      "artifactName": "KioViewer ${version} portable.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "KioViewer"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  }
+}

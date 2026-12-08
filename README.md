@@ -41,6 +41,24 @@ faut rechoisir les dossiers à chaque fois.
 | `M` `↑` `↓`  | Son / volume                  |
 | `Ctrl+Z`     | Annuler                       |
 
+## Application Windows
+
+KioViewer existe aussi en logiciel Windows (Electron), dans le dossier `app/`.
+Le site n'est pas modifié : l'application l'embarque tel quel.
+
+Il faut [Node.js](https://nodejs.org) installé, puis dans le dossier `app/` :
+
+```
+npm install
+npm start          lance l'application sans l'installer
+npm run build      fabrique l'installateur
+```
+
+Deux fichiers sont créés dans le dossier `KioViewer-build`, à côté du projet :
+
+- `KioViewer Setup x.x.x.exe` : l'installateur (raccourcis bureau et menu Démarrer) ;
+- `KioViewer x.x.x portable.exe` : se lance directement, sans installation.
+
 ## Structure
 
 ```
@@ -70,6 +88,8 @@ img/
   inutilisees/            images gardées de côté, pas utilisées par le site
 
 docs/captures/            captures d'écran du README
+
+app/                      application Windows (Electron)
 ```
 
 Les fichiers de `js/` sont chargés dans cet ordre par `index.html`.
