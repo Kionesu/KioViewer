@@ -1,29 +1,84 @@
 # KioViewer
 
-Un petit atelier de montage dans le navigateur, sur le thème de Frieren :
-on choisit le dossier de ses recs `.mp4`, on choisit un rec, on coupe
-(et on zoome si on veut), puis on enregistre le clip. Tout reste en local.
+Petit outil de montage dans le navigateur, sur le thème de Frieren.
+On choisit le dossier où sont rangés ses recs `.mp4`, on en ouvre un, on coupe
+ce qui ne sert à rien (et on zoome si besoin), puis on enregistre le clip.
 
-## Lancer
+Tout se passe en local : les vidéos ne sont jamais envoyées sur un serveur.
 
-Ouvrir `index.html` dans **Chrome ou Edge** (ou via un petit serveur local,
-par exemple l'extension *Live Server* de VS Code).
+## Utilisation
 
-- Chrome / Edge mémorisent les dossiers choisis d'une visite à l'autre.
-- Firefox / Safari fonctionnent pour la lecture, mais les dossiers sont à
-  rechoisir à chaque visite.
+Pas d'installation, pas de build. Il suffit d'ouvrir `index.html`, ou de passer
+par un petit serveur local (l'extension *Live Server* de VS Code par exemple).
 
-## Parcours
+Le site marche mieux sur **Chrome ou Edge** : ils se souviennent des dossiers
+choisis d'une visite à l'autre. Sur Firefox et Safari tout fonctionne, mais il
+faut rechoisir les dossiers à chaque fois.
 
-1. **Accueil** : diaporama des illustrations (liste `SCENES` dans `js/app.js`).
-2. **Dossiers** : dossier principal + dossiers supplémentaires optionnels.
-3. **Recs** : tous les `.mp4`, groupés par dossier, avec miniatures. Une
-   pastille dorée « Ouvert » marque ceux que le site a déjà ouverts.
-4. **Montage** : couper (`S`), retirer/garder un morceau (`X`), tout retirer
-   avant/après (`I` / `O`), zoom par morceau, aperçu du montage (`P`).
-5. **Confirmation** : résumé et lecture du clip enregistré.
+1. **Dossiers** : un dossier principal, et d'autres en plus si besoin. Les
+   sous-dossiers sont parcourus aussi.
+2. **Recs** : tous les `.mp4` trouvés, groupés par dossier, avec miniatures.
+   Recherche, tri, et filtre « jamais ouverts ».
+3. **Montage** : on coupe, on retire les morceaux en trop, on règle le zoom
+   morceau par morceau.
+4. **Enregistrement** : le montage est rejoué en temps réel puis enregistré,
+   donc un clip de 2 minutes prend environ 2 minutes. Il faut garder l'onglet
+   visible pendant ce temps.
 
-L'enregistrement rejoue le montage en temps réel (MediaRecorder) : un clip de
-2 minutes prend environ 2 minutes. Garder l'onglet visible pendant ce temps.
+### Raccourcis de l'éditeur
 
-Preview :
+| Touche       | Action                        |
+| ------------ | ----------------------------- |
+| `Espace`     | Lecture / pause               |
+| `S`          | Couper à la tête de lecture   |
+| `X` / `Suppr`| Retirer / garder le morceau   |
+| `I` / `O`    | Retirer tout avant / après    |
+| `←` `→`      | ±1 s (`Maj` : ±5 s)           |
+| `,` `.`      | Image par image               |
+| `P`          | Aperçu du montage             |
+| `M` `↑` `↓`  | Son / volume                  |
+| `Ctrl+Z`     | Annuler                       |
+
+## Structure
+
+```
+index.html      la page (toutes les vues)
+css/index.css   les styles
+js/app.js       tout le reste : navigation, bibliothèque, éditeur, export
+fonts/          polices hébergées en local
+img/            illustrations de fond
+```
+
+Pour changer les images de fond, il suffit de les mettre dans `img/` et de les
+ajouter à la liste `SCENES` dans `js/app.js`.
+
+## Données et confidentialité
+
+Aucun cookie, aucune statistique, aucun appel à un service externe. Le site
+garde seulement quelques infos dans le navigateur (dossiers choisis, miniatures,
+recs déjà ouverts, volume) pour fonctionner. Le détail est sur la page
+*Mentions légales* du site.
+
+## Crédits
+
+- *Frieren — Beyond Journey's End* © Kanehito Yamada, Tsukasa Abe / Shogakukan.
+  Projet de fan, non officiel et non commercial.
+- Les illustrations appartiennent à leurs auteurs respectifs.
+- Polices : [Italiana](https://fonts.google.com/specimen/Italiana),
+  [Cormorant Garamond](https://fonts.google.com/specimen/Cormorant+Garamond) et
+  [Manrope](https://fonts.google.com/specimen/Manrope), sous licence SIL Open Font License.
+
+## Aperçu
+
+**Accueil**
+
+![Accueil](img/Etape1.png)
+
+**Choix des dossiers**
+
+![Choix des dossiers](img/Etape2.png)
+
+**Montage**
+
+![Montage](img/Etape4.png)
+

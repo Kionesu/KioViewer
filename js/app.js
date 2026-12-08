@@ -1,9 +1,5 @@
 'use strict';
 
-/* ==========================================================
-   KioViewer — tout se passe dans le navigateur, en local.
-   ========================================================== */
-
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
@@ -18,13 +14,11 @@ const state = {
     scanned: false,
     scanning: null,
     filter: { folder: 'all', q: '', sort: 'date', unopenedOnly: false },
-    current: null,     // rec ouvert dans l'éditeur
+    current: null,
     lastExport: null,
 };
 
-/* ----------------------------------------------------------
-   Petits utilitaires d'affichage
-   ---------------------------------------------------------- */
+// Utilitaires
 
 function formatTime(sec, precise = true) {
     if (!isFinite(sec)) sec = 0;
@@ -63,9 +57,7 @@ function once(target, event) {
     });
 }
 
-/* ----------------------------------------------------------
-   Mémoire : dossiers (IndexedDB) et recs déjà ouverts (localStorage)
-   ---------------------------------------------------------- */
+// Mémoire
 
 const db = (() => {
     let opening;
@@ -106,7 +98,7 @@ const opened = {
     mark(rec) {
         const all = this.read();
         all[rec.key] = Date.now();
-        try { localStorage.setItem(this.KEY, JSON.stringify(all)); } catch { /* stockage plein : tant pis */ }
+        try { localStorage.setItem(this.KEY, JSON.stringify(all)); } catch {}
     },
 };
 
@@ -126,11 +118,9 @@ async function persistDir(dir) {
     await db.put({ id, name, role, handle, addedAt });
 }
 
-/* ----------------------------------------------------------
-   Navigation (une seule page, des vues)
-   ---------------------------------------------------------- */
+// Navigation
 
-const views = ['home', 'setup', 'library', 'edit', 'done'];
+const views = ['home', 'setup', 'library', 'edit', 'done', 'legal'];
 
 function route() {
     let view = location.hash.replace(/^#\/?/, '') || 'home';
@@ -160,9 +150,7 @@ function go(view) {
     if (location.hash === '#/' + view) route(); else location.hash = '#/' + view;
 }
 
-/* ----------------------------------------------------------
-   Accueil
-   ---------------------------------------------------------- */
+// Accueil
 
 function renderHome() {
     const ready = state.dirs.length > 0;
@@ -170,9 +158,7 @@ function renderHome() {
     $('[data-home-cta]').textContent = ready ? 'Modifier mes dossiers' : 'Commencer';
 }
 
-/* ----------------------------------------------------------
-   Setup : choix des dossiers
-   ---------------------------------------------------------- */
+// Setup
 
 const fallbackInput = $('[data-fallback-input]');
 
@@ -265,7 +251,6 @@ async function addDir(dir) {
 async function removeDir(dir, silent = false) {
     state.dirs = state.dirs.filter((d) => d !== dir);
     if (dir.handle) { try { await db.remove(dir.id); } catch (err) { console.warn(err); } }
-    // Si le dossier principal part, le premier dossier supplémentaire prend sa place.
     if (dir.role === 'main' && !silent) {
         const next = state.dirs.find((d) => d.role === 'extra');
         if (next) { next.role = 'main'; persistDir(next).catch(console.warn); }
@@ -277,9 +262,7 @@ async function removeDir(dir, silent = false) {
 
 $('[data-add-extra]').addEventListener('click', () => pickDirectory('extra'));
 
-/* ----------------------------------------------------------
-   Parcours des dossiers
-   ---------------------------------------------------------- */
+// Parcours des dossiers
 
 async function hasPermission(dir, ask) {
     if (!dir.handle) return true;
@@ -310,7 +293,7 @@ function makeRec(dir, relPath, file) {
 async function walk(handle, prefix, dir, out, depth) {
     for await (const [name, entry] of handle.entries()) {
         if (entry.kind === 'file' && /\.mp4$/i.test(name)) {
-            try { out.push(makeRec(dir, prefix + name, await entry.getFile())); } catch { /* fichier verrouillé */ }
+            try { out.push(makeRec(dir, prefix + name, await entry.getFile())); } catch {}
         } else if (entry.kind === 'directory' && depth < 8 && !name.startsWith('.')) {
             await walk(entry, `${prefix}${name}/`, dir, out, depth + 1);
         }
@@ -334,7 +317,6 @@ async function scanAll() {
             }
         }
     }
-    // On garde les durées déjà connues d'un parcours précédent.
     const known = new Map(state.recs.map((r) => [r.id, r.duration]));
     recs.forEach((r) => { if (known.get(r.id)) r.duration = known.get(r.id); });
     state.recs = recs;
@@ -349,9 +331,7 @@ function ensureScanned(force = false) {
     return state.scanning;
 }
 
-/* ----------------------------------------------------------
-   Bibliothèque
-   ---------------------------------------------------------- */
+// Bibliothèque
 
 const groupsEl = $('[data-rec-groups]');
 
@@ -474,7 +454,6 @@ function renderRecs() {
         return;
     }
 
-    // Groupés par dossier, pour s'y retrouver d'un coup d'œil.
     const groups = new Map();
     list.forEach((r) => {
         if (!groups.has(r.folderKey)) groups.set(r.folderKey, { title: folderLabel(r), root: r.dir.name, sub: !!r.folder, recs: [] });
@@ -523,18 +502,15 @@ $('[data-search]').addEventListener('input', (e) => { state.filter.q = e.target.
 $('[data-sort]').addEventListener('change', (e) => { state.filter.sort = e.target.value; renderRecs(); });
 $('[data-unopened]').addEventListener('change', (e) => { state.filter.unopenedOnly = e.target.checked; renderRecs(); });
 $('[data-rescan]').addEventListener('click', async () => {
-    // Un clic : bonne occasion de redemander les accès en attente.
     for (const d of state.dirs) if (d.status === 'locked') await hasPermission(d, true);
     openLibrary(true);
 });
 
-/* ----------------------------------------------------------
-   Miniatures (générées à la volée, une poignée à la fois)
-   ---------------------------------------------------------- */
+// Miniatures
 
 const thumbs = (() => {
-    const cache = new Map();          // en mémoire pour la visite
-    const targets = new WeakMap();    // élément miniature -> rec
+    const cache = new Map();
+    const targets = new WeakMap();
     let queue = [];
     let busy = 0;
     const MAX_PARALLEL = 3;
@@ -548,10 +524,8 @@ const thumbs = (() => {
         pump();
     }, { rootMargin: '400px' });
 
-    // Clé stable : même fichier, même taille, même date = même miniature.
     const keyOf = (rec) => `${rec.key}|${rec.size}|${rec.modified}`;
 
-    // Attend qu'une image soit réellement décodée après un saut dans la vidéo.
     function frameReady(v) {
         return new Promise((resolve) => {
             let done = false;
@@ -573,7 +547,6 @@ const thumbs = (() => {
         });
     }
 
-    // Luminosité moyenne de l'image (0 à 255), pour éviter les miniatures noires.
     function brightness(ctx, w, h) {
         const data = ctx.getImageData(0, 0, w, h).data;
         let sum = 0;
@@ -585,8 +558,6 @@ const thumbs = (() => {
         return n ? sum / n : 0;
     }
 
-    // Capture une image de la vidéo. `times(duration)` donne les instants à essayer, dans l'ordre :
-    // si l'image est presque noire, on essaie l'instant suivant.
     async function grab(file, times, width = 360) {
         const v = document.createElement('video');
         const url = URL.createObjectURL(file);
@@ -641,7 +612,7 @@ const thumbs = (() => {
         try {
             const saved = await db.getThumb(key);
             if (saved) { cache.set(key, saved); return saved; }
-        } catch { /* pas de stockage : on recalcule */ }
+        } catch {}
         const result = await grab(rec.file, (d) => [Math.min(Math.max(2, d * 0.1), 30), d * 0.3, d * 0.5, d * 0.75]);
         cache.set(key, result);
         db.putThumb(key, result).catch(() => {});
@@ -656,7 +627,7 @@ const thumbs = (() => {
             busy++;
             load(rec)
                 .then((r) => { if (el.isConnected) apply(el, rec, r); })
-                .catch(() => { /* miniature impossible : on garde le fond neutre */ })
+                .catch(() => {})
                 .finally(() => { busy--; pump(); });
         }
     }
@@ -665,7 +636,7 @@ const thumbs = (() => {
         observe(el, rec) {
             targets.set(el, rec);
             const hit = cache.get(keyOf(rec));
-            if (hit) apply(el, rec, hit); // la carte n'est pas encore dans la page : on applique quand même
+            if (hit) apply(el, rec, hit);
             else io.observe(el);
         },
         reset() { queue = []; io.disconnect(); },
@@ -673,9 +644,7 @@ const thumbs = (() => {
     };
 })();
 
-/* ----------------------------------------------------------
-   Éditeur : cuts + zoom
-   ---------------------------------------------------------- */
+// Éditeur
 
 const editor = (() => {
     const video = $('[data-video]');
@@ -757,7 +726,6 @@ const editor = (() => {
         duration = video.duration;
         rec.duration = duration;
         const ratio = video.videoWidth / video.videoHeight || 16 / 9;
-        // Le cadre épouse exactement la vidéo : le zoom affiché = le zoom exporté.
         stage.style.aspectRatio = String(ratio);
         stage.style.width = `min(100%, calc(58vh * ${ratio}))`;
         pieces = [{ start: 0, end: duration, keep: true, zoom: 1, fx: 0.5, fy: 0.5 }];
@@ -782,7 +750,6 @@ const editor = (() => {
 
     function leave() {
         if (!video.paused) video.pause();
-        // On libère la place pour les miniatures de la bibliothèque.
         if (!filmComplete) filmToken++;
     }
 
@@ -806,7 +773,7 @@ const editor = (() => {
         filmComplete = true;
     }
 
-    /* --- Rendu --- */
+    // Rendu
 
     function render() {
         if (!duration) return;
@@ -849,8 +816,6 @@ const editor = (() => {
         video.style.transform = `scale(${p.zoom}) translate(${-sx * 100}%, ${-sy * 100}%)`;
     }
 
-    // Boucle d'affichage : tête de lecture, zoom en direct, et saut des morceaux retirés.
-    // Elle ne tourne en continu que pendant la lecture.
     function tick() {
         cancelAnimationFrame(raf);
         if (!duration) return;
@@ -875,12 +840,11 @@ const editor = (() => {
     video.addEventListener('pause', tick);
     video.addEventListener('seeked', tick);
 
-    /* --- Actions --- */
+    // Actions
 
     function togglePlay() {
         if (!duration) return;
         if (video.paused) {
-            // En aperçu, on démarre sur un morceau gardé.
             const i = pieceAt(video.currentTime);
             if (previewToggle.checked && !pieces[i].keep) {
                 const next = pieces.find((p, j) => j > i && p.keep) || pieces.find((p) => p.keep);
@@ -916,12 +880,10 @@ const editor = (() => {
         render();
     }
 
-    // Retire tout ce qui est avant (« in ») ou après (« out ») la tête de lecture.
     function trim(side) {
         let t = video.currentTime;
         const i = pieceAt(t);
         const p = pieces[i];
-        // Trop près d'une coupe existante : on s'aligne dessus plutôt que de créer un mini-morceau.
         if (t - p.start < MIN_PIECE) t = p.start;
         else if (p.end - t < MIN_PIECE) t = p.end;
         commit();
@@ -940,7 +902,7 @@ const editor = (() => {
         seek(video.currentTime + delta);
     }
 
-    /* --- Souris sur la timeline --- */
+    // Souris sur la timeline
 
     function timeFromEvent(e) {
         const r = timeline.getBoundingClientRect();
@@ -962,14 +924,13 @@ const editor = (() => {
         timeline.addEventListener('pointercancel', up);
     });
 
-    /* --- Zoom --- */
+    // Zoom
 
     let zoomCommitted = false;
     zoomInput.addEventListener('input', () => {
         if (!zoomCommitted) { commit(); zoomCommitted = true; }
         const p = pieces[selected];
         p.zoom = Number(zoomInput.value);
-        // On place la tête de lecture dans le morceau pour voir le résultat.
         if (pieceAt(video.currentTime) !== selected) video.currentTime = p.start + 0.01;
         render();
     });
@@ -989,7 +950,6 @@ const editor = (() => {
         const r = stage.getBoundingClientRect();
         const lx = (e.clientX - r.left) / r.width;
         const ly = (e.clientY - r.top) / r.height;
-        // Le point cliqué est dans l'image zoomée : on le ramène à l'image d'origine.
         const shown = pieces[pieceAt(video.currentTime)] === p ? cropFor(p, 1, 1) : { sx: 0, sy: 0, sw: 1, sh: 1 };
         commit();
         p.fx = clamp(shown.sx + lx * shown.sw, 0, 1);
@@ -998,9 +958,7 @@ const editor = (() => {
         render();
     });
 
-    /* --- Boutons & clavier --- */
-
-    /* --- Volume d'écoute (n'a aucun effet sur le fichier enregistré) --- */
+    // Volume
 
     const volumeInput = $('[data-volume]');
     const muteBtn = $('[data-mute]');
@@ -1015,7 +973,7 @@ const editor = (() => {
         const done = $('[data-done-video]');
         done.volume = video.volume;
         done.muted = video.muted;
-        try { localStorage.setItem(VOLUME_KEY, JSON.stringify({ volume: video.volume, muted: video.muted })); } catch { /* rien */ }
+        try { localStorage.setItem(VOLUME_KEY, JSON.stringify({ volume: video.volume, muted: video.muted })); } catch {}
     }
 
     function toggleMute() {
@@ -1041,7 +999,6 @@ const editor = (() => {
         applyVolume();
     });
     muteBtn.addEventListener('click', toggleMute);
-    // Le lecteur de la page de confirmation partage le même réglage.
     $('[data-done-video]').addEventListener('volumechange', (e) => {
         if (e.target.volume === video.volume && e.target.muted === video.muted) return;
         video.volume = e.target.volume;
@@ -1099,10 +1056,7 @@ const editor = (() => {
     };
 })();
 
-/* ----------------------------------------------------------
-   Enregistrement : on rejoue le montage dans un canvas
-   et on l'enregistre avec MediaRecorder.
-   ---------------------------------------------------------- */
+// Enregistrement
 
 const exporter = (() => {
     const modal = $('[data-save-modal]');
@@ -1152,7 +1106,6 @@ const exporter = (() => {
         const safe = (nameInput.value.trim() || 'rec_cut').replace(/[\\/:*?"<>|]+/g, '_');
         const filename = `${safe}.${fmt.ext}`;
 
-        // On demande l'emplacement tout de suite, tant que le clic est « frais ».
         let target = null;
         if ('showSaveFilePicker' in window) {
             try {
@@ -1237,7 +1190,7 @@ const exporter = (() => {
         await audio.resume();
         const source = audio.createMediaElementSource(v);
         const dest = audio.createMediaStreamDestination();
-        source.connect(dest); // vers l'enregistrement seulement : rien ne sort des haut-parleurs
+        source.connect(dest);
         dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
 
         const recorder = new MediaRecorder(stream, {
@@ -1263,7 +1216,7 @@ const exporter = (() => {
             text.textContent = `${Math.round(ratio * 100)} % · encore environ ${formatTime(Math.max(0, left), false)}`;
         };
 
-        // Onglet caché = plus d'images dessinées : on met tout en pause en attendant le retour.
+        // onglet caché = plus de frames, on met en pause
         let pausedByTab = false;
         const onVisibility = () => {
             if (document.hidden && !v.paused) {
@@ -1327,9 +1280,7 @@ const exporter = (() => {
     return { get running() { return running; } };
 })();
 
-/* ----------------------------------------------------------
-   Confirmation
-   ---------------------------------------------------------- */
+// Confirmation
 
 function renderDone() {
     const x = state.lastExport;
@@ -1347,24 +1298,19 @@ function renderDone() {
     };
 }
 
-/* ----------------------------------------------------------
-   Fond : les illustrations
-   Pour ajouter une image : la déposer dans img/ et ajouter une ligne ici.
-   - pos   : point de l'image à garder visible (comme background-position)
-   - home  : true = fait partie du diaporama de l'accueil (images assez grandes)
-   ---------------------------------------------------------- */
+// Fond
 
 const SCENES = [
     { id: 'colline', src: 'img/701058_68ad639da4711.jpg',    title: 'Sur la colline',              credit: 'Frieren — visuel de l\'anime', pos: '60% 30%', home: true },
     { id: 'foret',   src: 'img/images.jpg',                  title: 'Sous les arbres',             credit: 'Frieren — capture de l\'anime', pos: 'center', home: false },
 ];
 
-// Quelle image derrière quelle vue, nette ou floue.
 const VIEW_SCENES = {
     setup:   { scene: "foret",   soft: true },
     library: { scene: 'colline', soft: true },
     edit:    { scene: 'foret',   soft: true },
     done:    { scene: 'colline', soft: false },
+    legal:   { scene: 'foret',   soft: true },
 };
 
 const backdrop = (() => {
@@ -1386,13 +1332,11 @@ const backdrop = (() => {
         els.set(s.id, el);
     });
 
-    // Les images ne sont chargées qu'au moment d'être montrées.
     function show(scene) {
         const el = els.get(scene.id);
         if (!el.style.backgroundImage) el.style.backgroundImage = `url("${scene.src}")`;
         if (shown === el) return;
         shown?.classList.remove('is-active');
-        // Relance l'animation de dérive lente.
         el.classList.remove('is-active');
         void el.offsetWidth;
         el.classList.add('is-active');
@@ -1401,7 +1345,6 @@ const backdrop = (() => {
 
     function renderIndex() {
         index.replaceChildren();
-        // Une seule image : pas besoin de compteur.
         index.hidden = homeScenes.length < 2;
         index.style.setProperty('--slide-ms', `${SLIDE_MS}ms`);
         homeScenes.forEach((s, i) => {
@@ -1450,7 +1393,6 @@ const backdrop = (() => {
         show(SCENES.find((s) => s.id === conf.scene) || SCENES[0]);
     }
 
-    // Un léger grain, comme sur un papier imprimé.
     (function grain() {
         const c = document.createElement('canvas');
         c.width = c.height = 160;
@@ -1476,26 +1418,7 @@ function startClock() {
     setInterval(tickClock, 15000);
 }
 
-/* ----------------------------------------------------------
-   Mode contemplation : on cache l'interface, il ne reste que l'image
-   ---------------------------------------------------------- */
-
-function toggleContemplation(force) {
-    const on = document.body.classList.toggle('contemplating', force);
-    $('[data-contemplate-label]').textContent = on ? 'Afficher l\'interface' : 'Masquer l\'interface';
-}
-
-$('[data-contemplate]').addEventListener('click', () => toggleContemplation());
-document.addEventListener('keydown', (e) => {
-    if (e.target.closest('input, select, textarea')) return;
-    if (document.body.dataset.view === 'edit') return;
-    if (e.key.toLowerCase() === 'h' && !e.ctrlKey && !e.metaKey) toggleContemplation();
-    if (e.key === 'Escape') toggleContemplation(false);
-});
-
-/* ----------------------------------------------------------
-   Démarrage
-   ---------------------------------------------------------- */
+// Démarrage
 
 window.addEventListener('hashchange', () => {
     if (exporter.running) return;

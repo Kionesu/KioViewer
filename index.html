@@ -4,22 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KioViewer</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Italiana&family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/index.css">
     <script src="js/app.js" defer></script>
 </head>
 <body data-view="home">
 
-    <!-- ========== Fond : les illustrations, en plein écran ========== -->
     <div class="backdrop" aria-hidden="true">
         <div class="slides" data-slides></div>
         <div class="wash"></div>
         <div class="grain"></div>
     </div>
 
-    <!-- ========== Interface ========== -->
     <header class="topbar app-ui">
         <a class="brand" href="#/">KioViewer</a>
         <nav class="journey" aria-label="Étapes">
@@ -33,13 +28,12 @@
 
     <main class="app-ui">
 
-        <!-- Accueil -->
         <section class="view view-home" data-view="home" aria-labelledby="home-title">
             <div class="home-copy">
                 <p class="kicker"><span>葬送のフリーレン</span><span class="rule"></span><span>Sousou no Frieren</span></p>
                 <h1 id="home-title">Raccourci tes moments<br>qui t'ont marqués</h1>
                 <p class="lede">
-                   Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966,
+                   Edit tes enregistrements vidéo pour ne garder que les passages qui te plaisent, et crée des recs à partager.
                 </p>
                 <div class="home-actions">
                     <a class="btn btn-primary" href="#/setup" data-home-cta>Commencer</a>
@@ -52,13 +46,13 @@
                 <dl class="credits">
                     <div><dt>Art</dt><dd data-slide-credit>—</dd></div>
                     <div><dt>Œuvre</dt><dd>Frieren — Beyond Journey's End</dd></div>
+                    <div><dt>Infos</dt><dd><a href="#/legal">Mentions légales</a></dd></div>
                 </dl>
             </div>
 
             <p class="vertical-title" aria-hidden="true">Frieren · Beyond Journey's End</p>
         </section>
 
-        <!-- Setup -->
         <section class="view view-setup" data-view="setup" aria-labelledby="setup-title">
             <div class="setup-layout">
                 <div class="setup-panel">
@@ -95,7 +89,6 @@
             <input type="file" webkitdirectory multiple hidden data-fallback-input>
         </section>
 
-        <!-- Bibliothèque -->
         <section class="view view-library" data-view="library" aria-labelledby="library-title">
             <div class="library">
                 <aside class="library-side">
@@ -126,7 +119,6 @@
             </div>
         </section>
 
-        <!-- Éditeur -->
         <section class="view view-edit" data-view="edit" aria-labelledby="edit-title">
             <div class="editor">
                 <div class="editor-head">
@@ -207,7 +199,6 @@
                 </div>
             </div>
 
-            <!-- Fenêtre d'enregistrement -->
             <div class="modal" data-save-modal hidden>
                 <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="save-title">
                     <div data-save-form>
@@ -238,7 +229,6 @@
             </div>
         </section>
 
-        <!-- Confirmation -->
         <section class="view view-done" data-view="done" aria-labelledby="done-title">
             <div class="done-layout">
                 <div class="done-copy">
@@ -253,11 +243,71 @@
                 <video class="done-video" data-done-video controls playsinline></video>
             </div>
         </section>
-    </main>
 
-    <button class="contemplate-btn" type="button" data-contemplate title="Masquer l'interface (H)">
-        <span data-contemplate-label>Masquer l'interface</span>
-    </button>
+        <section class="view view-legal" data-view="legal" aria-labelledby="legal-title">
+            <div class="legal">
+                <p class="kicker"><span>Infos</span><span class="rule"></span><span>Mentions légales</span></p>
+                <h2 id="legal-title">Mentions légales<br>& confidentialité</h2>
+
+                <article>
+                    <h3>Éditeur</h3>
+                    <p>
+                        Site personnel non commercial édité par Kionesu<br>
+                        Contact : kionesul@gmail.com
+                    </p>
+                </article>
+
+
+                <article>
+                    <h3>Données personnelles</h3>
+                    <p>
+                        KioViewer ne collecte aucune donnée personnelle. Les vidéos que tu ouvres sont lues
+                        et montées directement dans ton navigateur : elles ne sont jamais envoyées sur un serveur.
+                    </p>
+                    <p>
+                        Pour fonctionner, le site garde quelques informations dans le stockage local de ton
+                        navigateur (localStorage et IndexedDB) : les dossiers choisis, les miniatures des vidéos,
+                        la liste des recs déjà ouverts et le volume de lecture. Ces informations restent sur ton
+                        appareil et ne sont ni transmises, ni partagées. Tu peux les supprimer à tout moment en
+                        effaçant les données du site dans les réglages de ton navigateur.
+                    </p>
+                    <p>
+                        Comme pour tout site, l'hébergeur peut enregistrer des journaux techniques (adresse IP,
+                        date de la visite) pour assurer la sécurité et le bon fonctionnement du service.
+                    </p>
+                    <p>
+                        Conformément au RGPD, tu peux demander l'accès ou la suppression de données te concernant
+                        en écrivant à l'adresse de contact ci-dessus, et adresser une réclamation à la CNIL
+                        (<a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a>).
+                    </p>
+                </article>
+
+                <article>
+                    <h3>Cookies</h3>
+                    <p>
+                        Le site n'utilise aucun cookie, ni outil de mesure d'audience, ni publicité.
+                        Les polices sont hébergées sur le site lui-même.
+                    </p>
+                </article>
+
+                <article>
+                    <h3>Propriété intellectuelle</h3>
+                    <p>
+                        KioViewer est un projet de fan, non officiel et non commercial. <em>Frieren — Beyond Journey's End</em>
+                        (<em>Sousou no Frieren</em>) © Kanehito Yamada, Tsukasa Abe / Shogakukan et ses ayants droit.
+                        Les illustrations restent la propriété de leurs auteurs respectifs.
+                    </p>
+                    <p>
+                        Si tu es titulaire de droits sur un contenu présent sur ce site et souhaites son retrait,
+                        écris à l'adresse de contact : il sera retiré rapidement.
+                    </p>
+                </article>
+
+                <p class="muted small">Dernière mise à jour : 7 décembre 2026</p>
+                <a class="text-link text-link-back" href="#/">Retour</a>
+            </div>
+        </section>
+    </main>
 
     <div class="toast" data-toast role="status" aria-live="polite"></div>
 </body>

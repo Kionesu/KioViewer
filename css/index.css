@@ -1,6 +1,31 @@
-/* ==========================================================
-   KioViewer — direction éditoriale, illustrations en plein écran
-   ========================================================== */
+@font-face {
+    font-family: "Italiana";
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/italiana.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Cormorant Garamond";
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/cormorant-garamond.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Cormorant Garamond";
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/cormorant-garamond-italic.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Manrope";
+    font-weight: 300 700;
+    font-display: swap;
+    src: url("../fonts/manrope.woff2") format("woff2");
+}
 
 :root {
     --ink: #16221d;
@@ -51,9 +76,7 @@ code {
     font-size: 0.9em;
 }
 
-/* ==========================================================
-   Fond
-   ========================================================== */
+/* Fond */
 
 .backdrop {
     position: fixed;
@@ -89,7 +112,6 @@ code {
     to   { transform: scale(1); }
 }
 
-/* Hors accueil et confirmation : l'image devient une ambiance floue */
 body.is-soft .slides {
     filter: blur(26px) saturate(1.15);
     transform: scale(1.14);
@@ -112,15 +134,14 @@ body[data-view="setup"] .wash {
     background: linear-gradient(90deg, rgba(245, 243, 236, 0.92) 0%, rgba(245, 243, 236, 0.82) 55%, rgba(245, 243, 236, 0.4) 100%);
 }
 
-body[data-view="library"] .wash {
+body[data-view="library"] .wash,
+body[data-view="legal"] .wash {
     background: rgba(245, 243, 236, 0.8);
 }
 
 body[data-view="edit"] .wash {
     background: linear-gradient(180deg, rgba(10, 18, 15, 0.82), rgba(10, 18, 15, 0.9));
 }
-
-body.contemplating .wash { opacity: 0; }
 
 .grain {
     position: absolute;
@@ -130,20 +151,12 @@ body.contemplating .wash { opacity: 0; }
 }
 
 
-/* ==========================================================
-   Structure
-   ========================================================== */
+/* Structure */
 
 .app-ui {
     position: relative;
     z-index: 1;
     transition: opacity 900ms var(--ease), transform 900ms var(--ease);
-}
-
-body.contemplating .app-ui {
-    opacity: 0;
-    transform: translateY(6px);
-    pointer-events: none;
 }
 
 .topbar {
@@ -228,16 +241,15 @@ body[data-view="home"] .view-home,
 body[data-view="setup"] .view-setup,
 body[data-view="library"] .view-library,
 body[data-view="edit"] .view-edit,
-body[data-view="done"] .view-done { display: block; }
+body[data-view="done"] .view-done,
+body[data-view="legal"] .view-legal { display: block; }
 
 @keyframes appear {
     from { opacity: 0; transform: translateY(14px); }
     to   { opacity: 1; transform: none; }
 }
 
-/* ==========================================================
-   Typographie
-   ========================================================== */
+/* Typographie */
 
 h1, h2, h3 { margin: 0; font-weight: 400; }
 
@@ -280,9 +292,7 @@ h3 {
 .muted { color: var(--ink-soft); }
 .small { font-size: 13px; }
 
-/* ==========================================================
-   Boutons & champs
-   ========================================================== */
+/* Boutons & champs */
 
 .btn {
     display: inline-flex;
@@ -393,9 +403,7 @@ input[type="text"] { width: 100%; }
 
 :focus-visible { outline: 1px solid var(--sky); outline-offset: 4px; }
 
-/* ==========================================================
-   Accueil
-   ========================================================== */
+/* Accueil */
 
 .view-home {
     position: relative;
@@ -519,9 +527,7 @@ input[type="text"] { width: 100%; }
     opacity: 0.85;
 }
 
-/* ==========================================================
-   Setup
-   ========================================================== */
+/* Setup */
 
 .view-setup { padding: 0 var(--pad-x); }
 
@@ -650,9 +656,7 @@ input[type="text"] { width: 100%; }
 
 .setup-panel .panel-footer { justify-content: flex-start; flex-direction: row-reverse; }
 
-/* ==========================================================
-   Bibliothèque
-   ========================================================== */
+/* Bibliothèque */
 
 .view-library { padding: 0 var(--pad-x) 80px; }
 
@@ -824,7 +828,6 @@ input[type="text"] { width: 100%; }
     text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
 }
 
-/* La pastille « déjà ouvert » */
 .rec-badge {
     position: absolute;
     top: 10px;
@@ -886,9 +889,7 @@ input[type="text"] { width: 100%; }
     0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; }
 }
 
-/* ==========================================================
-   Éditeur (ambiance nuit)
-   ========================================================== */
+/* Éditeur */
 
 .view-edit { padding: 0 var(--pad-x) 40px; }
 
@@ -1157,7 +1158,6 @@ input[type="text"] { width: 100%; }
     transform: rotate(45deg);
 }
 
-/* Fenêtre modale */
 .modal {
     position: fixed;
     inset: 0;
@@ -1214,9 +1214,7 @@ input[type="text"] { width: 100%; }
     transition: width 300ms linear;
 }
 
-/* ==========================================================
-   Confirmation
-   ========================================================== */
+/* Confirmation */
 
 .view-done { padding: 0 var(--pad-x) 60px; }
 
@@ -1254,42 +1252,33 @@ input[type="text"] { width: 100%; }
     box-shadow: 0 30px 60px -30px rgba(10, 20, 15, 0.7);
 }
 
-/* ==========================================================
-   Divers
-   ========================================================== */
+/* Mentions légales */
 
-.contemplate-btn {
-    position: fixed;
-    right: var(--pad-x);
-    bottom: 40px;
-    z-index: 5;
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    padding: 6px 0;
-    border: none;
-    color: var(--ink);
-    background: none;
-    font: 600 10px var(--sans);
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    cursor: pointer;
-    opacity: 0.7;
-    transition: opacity 400ms ease, color 400ms ease;
+.view-legal { padding: 0 var(--pad-x); }
+
+.legal {
+    max-width: 760px;
+    padding: clamp(32px, 8vh, 110px) 0 120px;
 }
 
-.contemplate-btn::before {
-    content: "";
-    width: 24px;
-    height: 1px;
-    background: currentColor;
+.legal h2 { margin-bottom: 56px; }
+
+.legal article { margin-bottom: 44px; }
+
+.legal h3 { margin-bottom: 14px; }
+
+.legal p {
+    margin: 0 0 14px;
+    font-size: 15px;
+    line-height: 1.8;
 }
 
-.contemplate-btn:hover { opacity: 1; }
-body[data-view="home"] .contemplate-btn,
-body.contemplating .contemplate-btn { color: #fff; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.4); }
-body[data-view="edit"] .contemplate-btn,
-body[data-view="library"] .contemplate-btn { display: none; }
+.legal a:not(.text-link),
+.credits a { color: inherit; }
+
+.legal > .muted { margin-bottom: 40px; }
+
+/* Divers */
 
 .toast {
     position: fixed;
@@ -1311,9 +1300,7 @@ body[data-view="library"] .contemplate-btn { display: none; }
 
 .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
 
-/* ==========================================================
-   Petits écrans
-   ========================================================== */
+/* Petits écrans */
 
 @media (max-width: 1080px) {
     .editor-body { grid-template-columns: 1fr; }
@@ -1349,7 +1336,7 @@ body[data-view="library"] .contemplate-btn { display: none; }
 .path-row .text-link { opacity: 0.6; transition: opacity 300ms ease; }
 .path-row .text-link:hover { opacity: 1; }
 
-/* Accueil : ce qui se pose sur l'illustration passe en clair */
+/* Accueil, texte clair */
 body[data-view="home"] .topbar-clock,
 body[data-view="done"] .topbar-clock {
     color: #fff;
@@ -1361,7 +1348,7 @@ body[data-view="done"] .topbar-clock {
     .home-foot { right: calc(var(--pad-x) + 210px); }
 }
 
-/* Volume d'écoute dans l'éditeur */
+/* Volume */
 .volume {
     display: inline-flex;
     align-items: center;
