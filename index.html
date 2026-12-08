@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KioViewer</title>
     <link rel="stylesheet" href="css/index.css">
+    <script src="js/lib/mediabunny.min.js" defer></script>
     <script src="js/outils.js" defer></script>
     <script src="js/memoire.js" defer></script>
     <script src="js/navigation.js" defer></script>
@@ -228,10 +229,7 @@
                             <input type="text" data-save-name>
                         </label>
                         <p class="muted small" data-save-format></p>
-                        <p class="muted small">
-                            Le montage est rejoué en temps réel pour être enregistré :
-                            garde cet onglet ouvert et visible pendant ce temps.
-                        </p>
+                        <p class="muted small" data-save-note></p>
                         <div class="panel-footer">
                             <button class="text-link" type="button" data-save-cancel>Annuler</button>
                             <button class="btn btn-primary" type="button" data-save-go>Choisir l'emplacement et lancer</button>
@@ -260,7 +258,15 @@
                         <a class="text-link" href="#/edit" data-done-again>Retoucher ce rec</a>
                     </div>
                 </div>
-                <video class="done-video" data-done-video controls playsinline></video>
+                <figure class="done-stage">
+                    <figcaption class="done-caption">
+                        <span class="done-caption-label">Aperçu</span>
+                        <span class="done-caption-name" data-done-name></span>
+                    </figcaption>
+                    <div class="done-frame">
+                        <video class="done-video" data-done-video controls playsinline></video>
+                    </div>
+                </figure>
             </div>
         </section>
 

@@ -123,8 +123,7 @@ body.is-soft .slides {
     transition: background var(--slow) var(--ease), opacity var(--slow) var(--ease);
 }
 
-body[data-view="home"] .wash,
-body[data-view="done"] .wash {
+body[data-view="home"] .wash {
     background:
         linear-gradient(90deg, rgba(245, 243, 236, 0.94) 0%, rgba(245, 243, 236, 0.84) 32%, rgba(245, 243, 236, 0.32) 54%, rgba(245, 243, 236, 0) 68%),
         linear-gradient(0deg, rgba(245, 243, 236, 0.55) 0%, rgba(245, 243, 236, 0) 22%);
@@ -132,6 +131,10 @@ body[data-view="done"] .wash {
 
 body[data-view="setup"] .wash {
     background: linear-gradient(90deg, rgba(245, 243, 236, 0.92) 0%, rgba(245, 243, 236, 0.82) 55%, rgba(245, 243, 236, 0.4) 100%);
+}
+
+body[data-view="done"] .wash {
+    background: linear-gradient(90deg, rgba(245, 243, 236, 0.9) 0%, rgba(245, 243, 236, 0.7) 40%, rgba(16, 26, 22, 0.35) 100%);
 }
 
 body[data-view="library"] .wash,
@@ -1218,8 +1221,63 @@ input[type="text"] { width: 100%; }
 
 .view-done { padding: 0 var(--pad-x) 60px; }
 
-.done-layout { max-width: 560px; padding-top: clamp(24px, 7vh, 90px); }
+.done-layout {
+    display: grid;
+    grid-template-columns: minmax(300px, 430px) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(40px, 6vw, 120px);
+    min-height: calc(100vh - 150px);
+    padding: clamp(16px, 3vh, 40px) 0;
+}
+
 .done-layout h2 { font-size: clamp(54px, 6vw, 100px); margin-bottom: 36px; }
+
+.done-stage {
+    margin: 0;
+    animation: rise 1300ms var(--ease) 450ms both;
+}
+
+.done-caption {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 18px;
+    min-width: 0;
+}
+
+.done-caption-label {
+    flex: none;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--gold);
+}
+
+.done-caption-name {
+    overflow: hidden;
+    font-family: var(--serif);
+    font-size: 20px;
+    font-style: italic;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.done-frame {
+    position: relative;
+    translate: calc(var(--mx) * -8px) calc(var(--my) * -6px);
+}
+
+.done-frame::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1px solid var(--gold);
+    border-radius: 4px;
+    opacity: 0.55;
+    transform: translate(-18px, 18px);
+}
 
 .done-details {
     display: grid;
@@ -1246,10 +1304,12 @@ input[type="text"] { width: 100%; }
 .done-video {
     display: block;
     width: 100%;
-    max-height: 36vh;
-    margin-bottom: 36px;
-    background: #000;
-    box-shadow: 0 30px 60px -30px rgba(10, 20, 15, 0.7);
+    max-height: 70vh;
+    border-radius: 4px;
+    background: #0b1310;
+    box-shadow:
+        0 50px 90px -40px rgba(10, 20, 15, 0.75),
+        0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 
 /* Mentions légales */
@@ -1501,7 +1561,7 @@ body.is-intro .backdrop {
         animation-iteration-count: 1 !important;
         transition-duration: 1ms !important;
     }
-    .slides, .home-copy, .done-copy, .setup-figure { translate: none; }
+    .slides, .home-copy, .done-copy, .done-frame, .setup-figure { translate: none; }
 }
 
 /* Petits écrans */
@@ -1510,6 +1570,7 @@ body.is-intro .backdrop {
     .editor-body { grid-template-columns: 1fr; }
     .setup-figure { opacity: 0.35; }
     .setup-layout { grid-template-columns: 1fr; }
+    .done-layout { grid-template-columns: 1fr; min-height: 0; }
 }
 
 @media (max-width: 820px) {
@@ -1522,8 +1583,7 @@ body.is-intro .backdrop {
     .home-foot { position: static; margin-top: 60px; padding-bottom: 80px; }
     .editor-head { flex-wrap: wrap; }
 
-    body[data-view="home"] .wash,
-    body[data-view="done"] .wash {
+    body[data-view="home"] .wash {
         background: linear-gradient(180deg, rgba(245, 243, 236, 0.9) 0%, rgba(245, 243, 236, 0.6) 60%, rgba(245, 243, 236, 0.2) 100%);
     }
 }
@@ -1541,8 +1601,7 @@ body.is-intro .backdrop {
 .path-row .text-link:hover { opacity: 1; }
 
 /* Accueil, texte clair */
-body[data-view="home"] .topbar-clock,
-body[data-view="done"] .topbar-clock {
+body[data-view="home"] .topbar-clock {
     color: #fff;
     opacity: 0.9;
     text-shadow: 0 1px 10px rgba(0, 0, 0, 0.4);

@@ -11,7 +11,7 @@ const VIEW_SCENES = {
     setup:   { scene: "foret",   soft: true },
     library: { scene: 'colline', soft: true },
     edit:    { scene: 'foret',   soft: true },
-    done:    { scene: 'colline', soft: false },
+    done:    { scene: 'colline', soft: true },
     legal:   { scene: 'foret',   soft: true },
 };
 

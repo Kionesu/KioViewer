@@ -21,9 +21,11 @@ faut rechoisir les dossiers à chaque fois.
    Recherche, tri, et filtre « jamais ouverts ».
 3. **Montage** : on coupe, on retire les morceaux en trop, on règle le zoom
    morceau par morceau.
-4. **Enregistrement** : le montage est rejoué en temps réel puis enregistré,
-   donc un clip de 2 minutes prend environ 2 minutes. Il faut garder l'onglet
-   visible pendant ce temps.
+4. **Enregistrement** : la vidéo est traitée image par image avec l'encodeur de
+   la carte graphique (WebCodecs), bien plus vite que le temps réel. Les coupes
+   tombent pile sur la bonne image et le son est recopié sans être réencodé.
+   Sur un navigateur trop ancien, le site rejoue le montage en temps réel à la
+   place : il faut alors garder l'onglet visible pendant l'enregistrement.
 
 ### Raccourcis de l'éditeur
 
@@ -60,6 +62,7 @@ js/
   fond.js                 images de fond et diaporama
   animations.js           intro, particules et effets de mouvement
   demarrage.js            lancement du site
+  lib/                    Mediabunny, pour lire et écrire les fichiers vidéo
 
 img/
   fonds/                  images de fond des pages
@@ -86,6 +89,8 @@ recs déjà ouverts, volume) pour fonctionner. Le détail est sur la page
 - *Frieren — Beyond Journey's End* © Kanehito Yamada, Tsukasa Abe / Shogakukan.
   Projet de fan, non officiel et non commercial.
 - Les illustrations appartiennent à leurs auteurs respectifs.
+- [Mediabunny](https://mediabunny.dev) pour l'export vidéo, sous licence MPL-2.0
+  (voir `js/lib/mediabunny-LICENSE.txt`).
 - Polices : [Italiana](https://fonts.google.com/specimen/Italiana),
   [Cormorant Garamond](https://fonts.google.com/specimen/Cormorant+Garamond) et
   [Manrope](https://fonts.google.com/specimen/Manrope), sous licence SIL Open Font License.
