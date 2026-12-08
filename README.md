@@ -42,15 +42,37 @@ faut rechoisir les dossiers à chaque fois.
 ## Structure
 
 ```
-index.html      la page (toutes les vues)
-css/index.css   les styles
-js/app.js       tout le reste : navigation, bibliothèque, éditeur, export
-fonts/          polices hébergées en local
-img/            illustrations de fond
+index.html                la page (toutes les vues)
+css/index.css             les styles
+fonts/                    polices hébergées en local
+
+js/
+  outils.js               petites fonctions utilisées partout
+  memoire.js              ce que le site garde dans le navigateur
+  navigation.js           passage d'une page à l'autre
+  accueil.js              page d'accueil
+  dossiers.js             choix des dossiers et recherche des .mp4
+  bibliotheque.js         liste des recs, recherche, tri
+  miniatures.js           miniatures des vidéos
+  editeur.js              page de montage
+  enregistrement.js       enregistrement du clip final
+  confirmation.js         page de fin
+  fond.js                 images de fond et diaporama
+  animations.js           intro, particules et effets de mouvement
+  demarrage.js            lancement du site
+
+img/
+  fonds/                  images de fond des pages
+  illustrations/          illustration de la page Dossiers
+  inutilisees/            images gardées de côté, pas utilisées par le site
+
+docs/captures/            captures d'écran du README
 ```
 
-Pour changer les images de fond, il suffit de les mettre dans `img/` et de les
-ajouter à la liste `SCENES` dans `js/app.js`.
+Les fichiers de `js/` sont chargés dans cet ordre par `index.html`.
+
+Pour changer les images de fond, il suffit de les mettre dans `img/fonds/` et de
+les ajouter à la liste `SCENES` dans `js/fond.js`.
 
 ## Données et confidentialité
 
@@ -72,13 +94,13 @@ recs déjà ouverts, volume) pour fonctionner. Le détail est sur la page
 
 **Accueil**
 
-![Accueil](img/Etape1.png)
+![Accueil](docs/captures/accueil.png)
 
 **Choix des dossiers**
 
-![Choix des dossiers](img/Etape2.png)
+![Choix des dossiers](docs/captures/dossiers.png)
 
 **Montage**
 
-![Montage](img/Etape4.png)
+![Montage](docs/captures/montage.png)
 

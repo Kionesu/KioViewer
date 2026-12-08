@@ -5,9 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KioViewer</title>
     <link rel="stylesheet" href="css/index.css">
-    <script src="js/app.js" defer></script>
+    <script src="js/outils.js" defer></script>
+    <script src="js/memoire.js" defer></script>
+    <script src="js/navigation.js" defer></script>
+    <script src="js/accueil.js" defer></script>
+    <script src="js/dossiers.js" defer></script>
+    <script src="js/bibliotheque.js" defer></script>
+    <script src="js/miniatures.js" defer></script>
+    <script src="js/editeur.js" defer></script>
+    <script src="js/enregistrement.js" defer></script>
+    <script src="js/confirmation.js" defer></script>
+    <script src="js/fond.js" defer></script>
+    <script src="js/animations.js" defer></script>
+    <script src="js/demarrage.js" defer></script>
 </head>
-<body data-view="home">
+<body data-view="home" class="is-intro">
+
+    <div class="intro" data-intro aria-hidden="true">
+        <div class="intro-content">
+            <p class="intro-jp">葬送のフリーレン</p>
+            <p class="intro-title" data-intro-title>KioViewer</p>
+            <span class="intro-line"></span>
+        </div>
+    </div>
 
     <div class="backdrop" aria-hidden="true">
         <div class="slides" data-slides></div>
@@ -84,7 +104,7 @@
                         <a class="btn btn-primary" href="#/library" data-setup-next aria-disabled="true">Voir mes recs</a>
                     </div>
                 </div>
-                <img class="setup-figure" src="img/frieren_beyond_journey_s_end_render_png_by_raillangfx_dgcxcad-fullview.png" alt="">
+                <img class="setup-figure" src="img/illustrations/frieren-raillangfx.png" alt="">
             </div>
             <input type="file" webkitdirectory multiple hidden data-fallback-input>
         </section>
