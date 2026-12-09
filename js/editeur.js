@@ -37,7 +37,7 @@ const editor = (() => {
     }
 
     const pieceAt = (t) => {
-        const i = pieces.findIndex((p) => t >= p.start && t < p.end);
+        const i = pieces.findIndex((p) => t >= p.start - 1e-3 && t < p.end - 1e-3);
         return i === -1 ? pieces.length - 1 : i;
     };
 
@@ -68,6 +68,10 @@ const editor = (() => {
         pieces = [];
         history = [];
         selected = 0;
+        levels = null;
+        autoApplied = null;
+        waveform.hidden = true;
+        autoInfo.hidden = true;
         duration = 0;
         piecesEl.replaceChildren();
         $('[data-edit-name]').textContent = rec.name.replace(/\.mp4$/i, '');
@@ -178,7 +182,7 @@ const editor = (() => {
         let t = video.currentTime;
         let i = pieceAt(t);
 
-        if (!video.paused && previewToggle.checked && !pieces[i].keep) {
+        if (!video.paused && !video.seeking && previewToggle.checked && !pieces[i].keep) {
             const next = pieces.findIndex((p, j) => j > i && p.keep);
             if (next === -1) { video.pause(); }
             else { video.currentTime = pieces[next].start; t = pieces[next].start; i = next; }
@@ -314,6 +318,127 @@ const editor = (() => {
         render();
     });
 
+    // Autocut
+
+    const waveform = $('[data-waveform]');
+    const autoBtn = $('[data-autocut]');
+    const autoInfo = $('[data-auto-info]');
+    const AUTO_KEY = 'kio.autocut.v1';
+    let autoMode = localStorage.getItem(AUTO_KEY) || 'normal';
+    if (!autocut.MODES[autoMode]) autoMode = 'normal';
+    let autoApplied = null;
+    let autoBusy = false;
+    let levels = null;
+
+    function showMode() {
+        $$('[data-auto-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.autoMode === autoMode)));
+    }
+
+    function drawWaveform() {
+        if (!levels || !duration) return;
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.round(timeline.clientWidth * dpr);
+        const h = Math.round(timeline.clientHeight * dpr);
+        waveform.width = w;
+        waveform.height = h;
+        const ctx = waveform.getContext('2d');
+        const sorted = Float32Array.from(levels).sort();
+        const low = sorted[Math.floor(sorted.length * 0.05)];
+        const high = sorted[sorted.length - 1];
+        const range = Math.max(1, high - low);
+        const per = levels.length / w;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+        for (let x = 0; x < w; x++) {
+            let peak = -100;
+            const end = Math.min(levels.length, Math.ceil((x + 1) * per));
+            for (let i = Math.floor(x * per); i < end; i++) peak = Math.max(peak, levels[i]);
+            const v = clamp((peak - low) / range, 0, 1);
+            const bar = Math.max(dpr, v * h * 0.5);
+            ctx.fillRect(x, h - bar, 1, bar);
+        }
+        waveform.hidden = false;
+    }
+
+    new ResizeObserver(() => { if (!waveform.hidden) drawWaveform(); }).observe(timeline);
+
+    function cutRanges(ranges) {
+        const cuts = new Set(pieces.flatMap((p) => [p.start, p.end]));
+        const snap = (t) => [...cuts].find((c) => Math.abs(c - t) < MIN_PIECE) ?? t;
+        const kept = ranges.map(([a, b]) => [snap(a), snap(b)]).filter(([a, b]) => b - a >= MIN_PIECE);
+        kept.forEach(([a, b]) => { cuts.add(a); cuts.add(b); });
+        const bounds = [...cuts].sort((a, b) => a - b);
+        const out = [];
+        for (let k = 0; k < bounds.length - 1; k++) {
+            const a = bounds[k];
+            const b = bounds[k + 1];
+            if (b - a < 1e-6) continue;
+            const mid = (a + b) / 2;
+            const src = pieceAt(mid);
+            const keep = pieces[src].keep && !kept.some(([x, y]) => mid > x && mid < y);
+            const last = out[out.length - 1];
+            if (last && last.src === src && last.keep === keep) last.end = b;
+            else out.push({ ...pieces[src], start: a, end: b, keep, src });
+        }
+        pieces = out.map(({ src, ...p }) => p);
+    }
+
+    async function runAutocut() {
+        if (!duration || autoBusy) return;
+        const mine = rec;
+        if (autoApplied && snapshot() === autoApplied.after) {
+            pieces = JSON.parse(autoApplied.before);
+            if (history[history.length - 1] === autoApplied.before) history.pop();
+            autoApplied = null;
+        }
+
+        autoBusy = true;
+        autoBtn.disabled = true;
+        autoBtn.textContent = 'Analyse du son…';
+        try {
+            const result = await autocut.analyse(rec.file, duration, (p) => {
+                if (rec === mine) autoBtn.textContent = `Analyse du son… ${Math.round(p * 100)} %`;
+            });
+            if (rec !== mine) return;
+            if (result.silent) { render(); toast('Ce rec n\'a pas de piste son.'); return; }
+            levels = result.levels;
+            drawWaveform();
+
+            const before = snapshot();
+            const lengthBefore = finalDuration();
+            const gaps = autocut.findGaps(levels, duration, autoMode);
+            if (gaps.length) {
+                commit();
+                cutRanges(gaps);
+            }
+            if (snapshot() === before) {
+                if (gaps.length) history.pop();
+                autoInfo.textContent = 'Aucun blanc assez long trouvé avec ce réglage.';
+            } else {
+                autoApplied = { before, after: snapshot() };
+                const n = gaps.length;
+                autoInfo.textContent = `${n} blanc${n > 1 ? 's' : ''} retiré${n > 1 ? 's' : ''} · −${formatTime(lengthBefore - finalDuration())}`;
+            }
+            autoInfo.hidden = false;
+            selected = pieceAt(video.currentTime);
+            render();
+        } catch {
+            if (rec === mine) toast('Impossible d\'analyser le son de ce rec.');
+        } finally {
+            autoBusy = false;
+            autoBtn.disabled = false;
+            autoBtn.textContent = 'Couper les blancs';
+        }
+    }
+
+    $$('[data-auto-mode]').forEach((b) => b.addEventListener('click', () => {
+        autoMode = b.dataset.autoMode;
+        try { localStorage.setItem(AUTO_KEY, autoMode); } catch {}
+        showMode();
+        if (autoApplied && snapshot() === autoApplied.after) runAutocut();
+    }));
+    autoBtn.addEventListener('click', runAutocut);
+    showMode();
+
     // Volume
 
     const volumeInput = $('[data-volume]');
@@ -388,6 +513,7 @@ const editor = (() => {
             m: toggleMute,
             arrowup: () => { video.muted = false; video.volume = clamp(video.volume + 0.05, 0, 1); applyVolume(); },
             arrowdown: () => { video.volume = clamp(video.volume - 0.05, 0, 1); applyVolume(); },
+            a: runAutocut,
             p: () => { previewToggle.checked = !previewToggle.checked; toast(previewToggle.checked ? 'Aperçu du montage activé' : 'Lecture de la vidéo entière'); },
             arrowleft: () => step(e.shiftKey ? -5 : -1),
             arrowright: () => step(e.shiftKey ? 5 : 1),

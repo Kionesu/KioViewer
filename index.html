@@ -16,6 +16,7 @@
     <script src="js/dossiers.js" defer></script>
     <script src="js/bibliotheque.js" defer></script>
     <script src="js/miniatures.js" defer></script>
+    <script src="js/autocut.js" defer></script>
     <script src="js/editeur.js" defer></script>
     <script src="js/enregistrement.js" defer></script>
     <script src="js/confirmation.js" defer></script>
@@ -173,6 +174,17 @@
                             <button class="link-btn" type="button" data-zoom-reset>Réinitialiser le zoom</button>
                         </div>
 
+                        <div class="auto-box">
+                            <span class="box-label">Autocut</span>
+                            <div class="auto-modes" role="group" aria-label="Intensité de l'Autocut">
+                                <button type="button" data-auto-mode="light">Léger</button>
+                                <button type="button" data-auto-mode="normal">Normal</button>
+                                <button type="button" data-auto-mode="strong">Agressif</button>
+                            </div>
+                            <button class="btn btn-line btn-block" type="button" data-autocut title="Retirer les passages sans son (A)">Couper les blancs</button>
+                            <p class="muted small" data-auto-info hidden></p>
+                        </div>
+
                         <div class="summary">
                             <div><span>Durée d'origine</span><strong data-sum-orig>—</strong></div>
                             <div><span>Durée finale</span><strong data-sum-final>—</strong></div>
@@ -187,6 +199,7 @@
                                 <dt>I / O</dt><dd>Retirer tout avant / après</dd>
                                 <dt>← →</dt><dd>±1 s (Maj : ±5 s)</dd>
                                 <dt>, .</dt><dd>Image par image</dd>
+                                <dt>A</dt><dd>Autocut</dd>
                                 <dt>P</dt><dd>Aperçu du montage</dd>
                                 <dt>M  ↑ ↓</dt><dd>Couper le son / volume</dd>
                                 <dt>Ctrl+Z</dt><dd>Annuler</dd>
@@ -217,6 +230,7 @@
                     </div>
                     <div class="timeline" data-timeline>
                         <div class="filmstrip" data-filmstrip></div>
+                        <canvas class="waveform" data-waveform hidden></canvas>
                         <div class="pieces" data-pieces></div>
                         <div class="playhead" data-playhead></div>
                     </div>

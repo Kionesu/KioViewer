@@ -1002,6 +1002,42 @@ input[type="text"] { width: 100%; }
 .zoom-box input[type="range"] { width: 100%; accent-color: var(--gold); }
 .zoom-box .link-btn { justify-self: start; }
 
+.auto-box {
+    display: grid;
+    gap: 10px;
+    padding-top: 16px;
+    border-top: 1px solid var(--night-line);
+}
+
+.box-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+
+.auto-modes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border: 1px solid var(--night-line);
+}
+
+.auto-modes button {
+    min-height: 32px;
+    padding: 0 6px;
+    border: 0;
+    background: transparent;
+    color: var(--night-soft);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.auto-modes button + button { border-left: 1px solid var(--night-line); }
+.auto-modes button:hover { color: #fff; }
+.auto-modes button[aria-pressed="true"] { background: var(--gold); color: #fff; }
+
 .summary {
     display: grid;
     gap: 8px;
@@ -1102,6 +1138,15 @@ input[type="text"] { width: 100%; }
 }
 
 .filmstrip img { flex: 1; min-width: 0; height: 100%; object-fit: cover; }
+
+.waveform {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to top, rgba(8, 12, 10, 0.7), transparent 60%);
+    pointer-events: none;
+}
 
 .pieces { position: absolute; inset: 0; }
 

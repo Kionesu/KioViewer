@@ -20,7 +20,8 @@ faut rechoisir les dossiers à chaque fois.
 2. **Recs** : tous les `.mp4` trouvés, groupés par dossier, avec miniatures.
    Recherche, tri, et filtre « jamais ouverts ».
 3. **Montage** : on coupe, on retire les morceaux en trop, on règle le zoom
-   morceau par morceau.
+   morceau par morceau. L'**Autocut** écoute la bande son et retire tout seul
+   les passages sans bruit, en trois intensités : léger, normal, agressif.
 4. **Enregistrement** : la vidéo est traitée image par image avec l'encodeur de
    la carte graphique (WebCodecs), bien plus vite que le temps réel. Les coupes
    tombent pile sur la bonne image et le son est recopié sans être réencodé.
@@ -37,6 +38,7 @@ faut rechoisir les dossiers à chaque fois.
 | `I` / `O`    | Retirer tout avant / après    |
 | `←` `→`      | ±1 s (`Maj` : ±5 s)           |
 | `,` `.`      | Image par image               |
+| `A`          | Autocut                       |
 | `P`          | Aperçu du montage             |
 | `M` `↑` `↓`  | Son / volume                  |
 | `Ctrl+Z`     | Annuler                       |
@@ -74,6 +76,7 @@ js/
   dossiers.js             choix des dossiers et recherche des .mp4
   bibliotheque.js         liste des recs, recherche, tri
   miniatures.js           miniatures des vidéos
+  autocut.js              repérage des blancs dans le son
   editeur.js              page de montage
   enregistrement.js       enregistrement du clip final
   confirmation.js         page de fin
